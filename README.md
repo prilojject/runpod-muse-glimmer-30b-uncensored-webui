@@ -1,6 +1,6 @@
 # Muse-Glimmer-1.5-30B Uncensored Vision + Chat — llama.cpp + Open WebUI (RunPod Pod template)
 
-Public Pod template (deploy link is added after the GPU smoke test).
+**[▶ Deploy on RunPod](https://console.runpod.io/deploy?template=pyqjis8tft)** · template `pyqjis8tft` · public Pod template
 Zero-config private vision + chat: deploy the template, wait for the model to download, open the chat and attach images. Nothing to configure, no Hugging Face token needed.
 
 ## What you get
@@ -8,7 +8,7 @@ Zero-config private vision + chat: deploy the template, wait for the model to do
 - **A private chat in the browser that understands images.** Open WebUI is pre-wired to the uncensored Muse-Glimmer-1.5-30B with its vision projector; sign up (the first account becomes admin), attach an image and ask about it.
 - **An OpenAI-compatible API** on port 8000 (`/v1/chat/completions`, text and `image_url` parts, base64 data URLs supported).
 - **64k context**, all layers on the GPU, KV cache quantized to `q8_0`, flash attention.
-- **GPU smoke test:** pending.
+- **Measured on 1x RTX PRO 4000 Blackwell 24 GB (SECURE, 2026-12-29):** first boot (image pull + ~16.4 GB download + load) reached llama-server `/health` 200 about **2 min 8 s** after pod rental; Open WebUI answered HTTP 200 about 2 min 33 s after rental. Text generation **~39.1 tok/s** (616-token answer, `reasoning_effort: low`). Vision test: a 512×512 image with a red circle on white and the blue text "HELLO 42" was described correctly ("large, solid red circle", "White" background, "HELLO 42" in dark blue capital letters).
 - Needs one **24 GB GPU** (RTX 3090, RTX 4090, RTX A5000, L4) or bigger.
 
 - **Model:** [AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF), `Muse-Glimmer-1.5-30B-Uncensored-IQ3_S.gguf` (12.52 GB, imatrix IQ3_S) + its own vision projector `mmproj-Muse-Glimmer-1.5-30B-Uncensored-BF16.gguf` (3.85 GB). Uncensored build of [meta-models/Muse-Glimmer-1.5-30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B) (refusal-direction ablation): 29.6B dense multimodal model (text + image/video input), Apache 2.0.
@@ -18,7 +18,7 @@ Zero-config private vision + chat: deploy the template, wait for the model to do
 
 ## Quick start on RunPod
 
-Deploy link will be added after the GPU smoke test.
+**Deploy:** https://console.runpod.io/deploy?template=pyqjis8tft
 
 1. Deploy the template on a **24 GB GPU** (RTX 3090, RTX 4090, RTX A5000, L4) or bigger.
 2. Open **Connect → HTTP 8080**. The chat UI loads within a few minutes; the model appears in the model list after the first-boot download (~16.4 GB) and load. Restarts reuse the files in `/workspace`.

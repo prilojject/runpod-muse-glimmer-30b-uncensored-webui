@@ -2,8 +2,8 @@ import json, os, sys, urllib.request
 d = os.path.dirname(__file__)
 readme = open(os.path.join(d, "template-readme.md")).read()
 inp = {
-  "name": "Muse-Glimmer-1.5-30B Vision + Chat (llama.cpp + Open WebUI)",
-  "imageName": "ghcr.io/prilojject/runpod-muse-glimmer-30b-vision-webui:latest",
+  "name": "Muse-Glimmer-1.5-30B Uncensored Vision + Chat (llama.cpp + Open WebUI)",
+  "imageName": "ghcr.io/prilojject/runpod-muse-glimmer-30b-uncensored-webui:latest",
   "isPublic": True,
   "isServerless": False,
   "containerDiskInGb": 30,
@@ -12,10 +12,10 @@ inp = {
   "ports": "8080/http,8000/http,22/tcp",
   "dockerArgs": "",
   "env": [
-    {"key": "MODEL_REPO", "value": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF"},
+    {"key": "MODEL_REPO", "value": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF"},
     {"key": "MODEL_REVISION", "value": "main"},
-    {"key": "MODEL_INCLUDE", "value": "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf"},
-    {"key": "MMPROJ_FILE", "value": "mmproj-Muse-Glimmer-1.5-30B-BF16.gguf"},
+    {"key": "MODEL_INCLUDE", "value": "Muse-Glimmer-1.5-30B-Uncensored-IQ3_S.gguf"},
+    {"key": "MMPROJ_FILE", "value": "mmproj-Muse-Glimmer-1.5-30B-Uncensored-BF16.gguf"},
     {"key": "CTX_SIZE", "value": "65536"},
     {"key": "PARALLEL", "value": "1"},
     {"key": "REASONING_EFFORT", "value": "low"},
