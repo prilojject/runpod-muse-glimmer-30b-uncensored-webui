@@ -1,0 +1,1 @@
+{"model":"muse-glimmer-1.5-30b-uncensored","messages":[{"role":"user","content":"Write a Python function that returns the n-th Fibonacci number iteratively, with a short docstring. Then list three planets closer to the Sun than Earth? Answer briefly."}],"max_tokens":2000}

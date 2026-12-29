@@ -1,0 +1,48 @@
+{
+  "name": "Muse-Glimmer-1.5-30B Vision + Chat (llama.cpp + Open WebUI)",
+  "imageName": "ghcr.io/prilojject/runpod-muse-glimmer-30b-vision-webui:latest",
+  "isPublic": true,
+  "isServerless": false,
+  "containerDiskInGb": 30,
+  "volumeInGb": 40,
+  "volumeMountPath": "/workspace",
+  "ports": "8080/http,8000/http,22/tcp",
+  "dockerArgs": "",
+  "env": [
+    {
+      "key": "MODEL_REPO",
+      "value": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF"
+    },
+    {
+      "key": "MODEL_REVISION",
+      "value": "main"
+    },
+    {
+      "key": "MODEL_INCLUDE",
+      "value": "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf"
+    },
+    {
+      "key": "MMPROJ_FILE",
+      "value": "mmproj-Muse-Glimmer-1.5-30B-BF16.gguf"
+    },
+    {
+      "key": "CTX_SIZE",
+      "value": "65536"
+    },
+    {
+      "key": "PARALLEL",
+      "value": "1"
+    },
+    {
+      "key": "REASONING_EFFORT",
+      "value": "low"
+    },
+    {
+      "key": "LLAMA_API_KEY",
+      "value": ""
+    }
+  ],
+  "readme": "# Muse-Glimmer-1.5-30B Vision + Chat \u2014 llama.cpp + Open WebUI (RunPod Pod template)\n\n**[\u25b6 Deploy on RunPod](https://console.runpod.io/deploy?template=30imwr78w4)** \u00b7 template `30imwr78w4` \u00b7 public Pod template\n\nZero-config private vision + chat: deploy the template, wait for the model to download, open the chat and attach images. Nothing to configure, no Hugging Face token needed.\n\n## What you get\n\n- **A private chat in the browser that understands images.** Open WebUI is pre-wired to Muse-Glimmer-1.5-30B with its vision projector; sign up (the first account becomes admin), attach an image and ask about it.\n- **An OpenAI-compatible API** on port 8000 (`/v1/chat/completions`, text and `image_url` parts, base64 data URLs supported).\n- **64k context**, all layers on the GPU, KV cache quantized to `q8_0`, flash attention.\n- **Measured on 1x RTX 3090 24 GB (COMMUNITY, 2026-12-28):** first boot (image pull + 17.3 GB download + load) reached llama-server `/health` 200 about **4 min 15 s** after pod rental; Open WebUI answered HTTP 200 about 3 min 10 s after rental. Text generation **~51.5 tok/s** (614-token answer, `reasoning_effort: low`). Vision test: a 512\u00d7512 image with a red circle on white and the blue text \"HELLO 42\" was described correctly (\"large, solid red circle\", \"white\" background, \"HELLO 42\" in bold dark-blue uppercase), both directly on port 8000 and through Open WebUI.\n- Needs one **24 GB GPU** (RTX 3090, RTX 4090, RTX A5000, L4) or bigger.\n\n- **Model:** [ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF), `Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf` (13.44 GB, mixed-precision GSQ-RCO, 3.24 bpw) + vision projector `mmproj-Muse-Glimmer-1.5-30B-BF16.gguf` (3.85 GB). Base model [meta-models/Muse-Glimmer-1.5-30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B): 29.6B dense multimodal model (text + image/video input), Apache 2.0.\n- **Inference:** [llama.cpp](https://github.com/ggml-org/llama.cpp) `llama-server` b13728 (CUDA; includes Muse Glimmer 1.5 text + vision support from #35153 and the mtmd fixes #35170/#35195), `--jinja` with the chat template embedded in the GGUF.\n- **UI:** [Open WebUI](https://github.com/open-webui/open-webui) 0.14, pre-wired to the local model.\n- **Image:** `ghcr.io/prilojject/runpod-muse-glimmer-30b-vision-webui:latest` (built by GitHub Actions from this repo).\n\n## Quick start on RunPod\n\n**Deploy:** https://console.runpod.io/deploy?template=30imwr78w4\n\n1. Deploy the template on a **24 GB GPU** (RTX 3090, RTX 4090, RTX A5000, L4) or bigger.\n2. Open **Connect \u2192 HTTP 8080**. The chat UI loads within a few minutes; the model appears in the model list after the first-boot download (~17.3 GB) and load. Restarts reuse the files in `/workspace`.\n3. The first account you create becomes the **admin**. Sign up right away \u2014 later sign-ups need admin approval.\n\nOpenAI-compatible API: **HTTP 8000**, `https://<POD_ID>-8000.proxy.runpod.net/v1`, model name `muse-glimmer-1.5-30b`. Set `LLAMA_API_KEY` to protect it.\n\n```bash\ncurl https://<POD_ID>-8000.proxy.runpod.net/v1/chat/completions \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"model\":\"muse-glimmer-1.5-30b\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello!\"}],\"reasoning_effort\":\"low\"}'\n```\n\nImage input (OpenAI format):\n\n```bash\nB64=$(base64 -w0 photo.jpg)\ncurl https://<POD_ID>-8000.proxy.runpod.net/v1/chat/completions \\\n  -H 'Content-Type: application/json' \\\n  -d \"{\\\"model\\\":\\\"muse-glimmer-1.5-30b\\\",\\\"reasoning_effort\\\":\\\"low\\\",\\\"messages\\\":[{\\\"role\\\":\\\"user\\\",\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"What is in this image?\\\"},{\\\"type\\\":\\\"image_url\\\",\\\"image_url\\\":{\\\"url\\\":\\\"data:image/jpeg;base64,$B64\\\"}}]}]}\"\n```\n\nProgress and logs: `/workspace/logs/status.txt`, `download.log`, `llama-server.log`, `open-webui.log` (web terminal or SSH).\n\n## Environment variables\n\n| Variable | Default | Meaning |\n|---|---|---|\n| `MODEL_REPO` | `ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF` | Any Hugging Face GGUF repo of this model |\n| `MODEL_REVISION` | `main` | Branch / tag / commit |\n| `MODEL_INCLUDE` | `Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf` | File name or glob of the GGUF. Other builds in the default repo: `Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf` (12.63 GB), `...-IQ2_S.gguf` (11.81 GB), `...-IQ2_XS.gguf` (10.99 GB) |\n| `MODEL_FILE` | empty | Exact file path inside the repo (or glob); overrides `MODEL_INCLUDE` when set |\n| `MMPROJ_FILE` | `mmproj-Muse-Glimmer-1.5-30B-BF16.gguf` | Vision projector; `mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf` (2.06 GB) is smaller; empty = text-only |\n| `IMAGE_MAX_TOKENS` | `4096` | Max visual tokens per image (`--image-max-tokens`) |\n| `CTX_SIZE` | `65536` | Context per chat slot |\n| `PARALLEL` | `1` | Concurrent requests (slots) |\n| `GPU_LAYERS` | `999` | Layers offloaded to the GPU (`-ngl`) |\n| `CACHE_TYPE_K` / `CACHE_TYPE_V` | `q8_0` / `q8_0` | KV cache type (`f16` for full precision) |\n| `REASONING_EFFORT` | `low` | `low`, `medium`, `high` or `xhigh` (model default is `xhigh`, slower). Override per request with `reasoning_effort` |\n| `SAMPLING_ARGS` | `--temp 1.0 --top-p 0.95 --top-k 64` | Sampling recommended by Meta for this model |\n| `CHAT_TEMPLATE_FILE` | empty | Optional external chat template; empty = template embedded in the GGUF |\n| `LLAMA_API_KEY` | empty | Bearer key for port 8000 (Open WebUI is wired automatically) |\n| `LLAMA_EXTRA_ARGS` | empty | Extra `llama-server` flags |\n| `HF_TOKEN` | empty | Only needed for gated/private repos |\n| `WEBUI_AUTH` | Open WebUI default (on) | `False` = single-user mode without login (only for private use!) |\n\n## Notes\n\n- Reasoning model: it thinks before answering; the reasoning is returned separately (`reasoning_content`). The default `low` keeps replies fast; use `high`/`xhigh` for hard coding or math problems and raise `max_tokens`.\n- Video input is reported as supported by the projector (`modalities.video = true`) but was not tested in this template.\n- Storage: put `/workspace` on the pod volume (template default 40 GB) so the model is downloaded only once.\n- Build: `.github/workflows/build.yml` builds the image on GitHub Actions (no GPU needed).\n\nLicense: MIT (this repo). Model and software keep their own licenses (model: Apache 2.0 + Meta usage policy).\n\nSource and issues: https://github.com/prilojject/runpod-muse-glimmer-30b-vision-webui\n",
+  "category": "NVIDIA",
+  "id": "30imwr78w4"
+}
